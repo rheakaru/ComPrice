@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /commodities/{id} {
+      allow read: if signedIn();
+      allow write: if false; // server-only via admin SDK
+    }
+
+    match /markets/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /prices/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /ingest_runs/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /kmv_apmc_overrides/{id} {
+      allow read: if signedIn();
+      allow write: if false; // server-only via /api/admin/kmv-mapping
+    }
+
+    match /cache/{id} {
+      allow read, write: if false;
+    }
+  }
+}
